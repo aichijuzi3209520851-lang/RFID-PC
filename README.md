@@ -1,142 +1,99 @@
 # RFID 考勤系统 — Qt 上位机
 
-基于 Qt 5 / C++ 开发的 RFID 打卡考勤系统桌面端上位机，采用深色科技风界面设计，支持实时刷卡监控、打卡记录查询、人员管理、数据统计等功能。
+基于 Qt 5.15 的 RFID 员工考勤管理桌面应用，通过 USB-TTL 串口接收 STM32 + RC522 读卡器的刷卡数据，实现打卡记录、人员管理、数据统计等功能。
 
----
+> 本仓库仅包含 Qt 上位机源码。STM32 固件、硬件接线、ESP8266/MQTT 相关内容请参考主仓库：[RFID-RC522-STM32F103ZET6-ESP8266](https://github.com/aichijuzi3209520851-lang/RFID-RC522-STM32F103ZET6-ESP8266)
 
-## 功能页面
+## 功能特性
 
-### 实时监控（首页）
-- 实时显示当前刷卡人员信息（头像、姓名、卡号、部门、时间）
-- 状态指示（正常 ✅ / 迟到 ⚠️）
-- 最近打卡记录列表滚动显示
-- 自动模拟刷卡事件（4 秒间隔，可扩展为真实硬件接入）
+- **实时监控** — 选择 COM 口连接串口，实时显示刷卡 UID、员工信息和打卡结果
+- **打卡记录** — 按日期、部门、关键字筛选查询历史打卡记录
+- **人员管理** — 员工增删改查，RFID 卡号绑定（支持"绑定最近刷卡"快速绑定）
+- **数据统计** — 每日出勤汇总、7 日出勤柱状图、迟到员工排行
+- **系统设置** — 配置上下班时间（迟到判定阈值）
+- **ThingsCloud 上传** — 通过 ESP8266 AT 指令上报打卡数据到 ThingsCloud MQTT 平台
 
-### 打卡记录查询
-- 按日期区间、部门、姓名/卡号筛选
-- 分页显示（每页 15 条）
-- 状态标签颜色区分（绿色=正常，橙色=迟到）
+## 环境要求
 
-### 人员管理
-- 员工列表浏览与搜索
-- 新增/编辑/删除员工信息
-- RFID 卡号绑定（模拟）
-- **摄像头拍照**获取员工头像
+- Windows 10/11
+- Qt 5.15.2（MinGW 8.1.0, 32-bit）
+- Qt 模块：`core gui widgets multimedia multimediawidgets serialport`
 
-### 数据统计看板
-- 总人数、今日打卡数、迟到人数、出勤率统计卡片
-- 本周出勤趋势柱状图（QPainter 自绘）
-- 迟到人员排行榜
-
----
-
-## 技术栈
-
-| 项目 | 技术 |
-|------|------|
-| 框架 | Qt 5.15 (Widgets) |
-| 构建系统 | qmake |
-| 编译器 | MinGW-w64 8.1.0 (i686, 32-bit) |
-| 语言 | C++14 |
-| 多媒体 | Qt Multimedia (QCamera 摄像头调用) |
-| 主题 | QSS 全局深色科技风样式 |
-
----
-
-## 项目结构
-
-```
-RFID/
-├── RFID.pro              # qmake 项目配置
-├── res.qrc               # Qt 资源文件
-├── style.qss             # 全局 QSS 深色主题样式
-│
-├── main.cpp              # 入口（加载样式表、初始化窗口）
-├── mainwindow.h/cpp      # 主窗口（无边框、自定义标题栏）
-├── titlebar.h/cpp        # 自定义标题栏（可拖拽、实时时钟）
-├── sidebar.h/cpp         # 侧边栏导航（4 页面按钮组）
-│
-├── pagerealtime.h/cpp    # 实时监控页面
-├── pagerecord.h/cpp      # 打卡记录查询页面
-├── pageemployee.h/cpp    # 人员管理页面（含摄像头拍照）
-├── pagestats.h/cpp       # 数据统计看板页面
-│
-├── cameradialog.h/cpp    # 摄像头拍照对话框（QCamera）
-├── chartwidget.h/cpp     # 自定义柱状图控件（QPainter）
-└── mockdata.h/cpp        # 模拟数据生成（员工 + 打卡记录）
-```
-
----
-
-## 构建与运行
-
-### 环境要求
-- **Qt 5.15+**（需包含 `core`、`gui`、`widgets`、`multimedia`、`multimediawidgets` 模块）
-- **MinGW-w64**（建议使用 Qt 自带的 32 位 MinGW）
-
-### 命令行构建
+## 构建
 
 ```bat
-cd RFID
+cd /d <项目路径>
 set PATH=C:\Qt\Tools\mingw810_32\bin;C:\Qt\5.15.2\mingw81_32\bin;%PATH%
 C:\Qt\5.15.2\mingw81_32\bin\qmake.exe RFID.pro
 C:\Qt\Tools\mingw810_32\bin\mingw32-make.exe -j4
 ```
 
-构建输出：`release\RFID.exe`
+输出：`release/RFID.exe`
 
 ### Qt Creator 构建
+
 1. 打开 Qt Creator → 打开文件/项目 → 选择 `RFID.pro`
 2. 配置套件（Kit）选择 **MinGW 32-bit**
 3. Ctrl+B 构建，Ctrl+R 运行
 
----
+## 使用流程
 
-## 界面预览
+1. 将 STM32 通过 USB-TTL 连接到电脑（串口参数 `115200 8N1`）
+2. 启动 `release/RFID.exe`
+3. 在"实时监控"页面点击"刷新"，选择对应的 COM 口，点击"连接"
+4. 刷 RFID 卡，页面显示刷卡 UID 及员工信息
+5. 如果显示"未登记卡"，到"人员管理"页面选择员工，点击"绑定最近刷卡"，保存后再次刷卡即可识别
 
-采用深色科技风设计语言：
+## 串口协议
 
-- **背景色**：`#0f172a`（深海军蓝）
-- **卡片表面**：`#1e293b`
-- **强调色**：`#06b6d4`（青色，科技感）
-- **状态色**：绿 `#22c55e`（正常）、黄 `#f59e0b`（迟到）、红 `#ef4444`（异常）
-- **窗口**：无边框 + 自定义可拖拽标题栏 + 实时时钟
+上位机通过串口接收 STM32 发送的文本行，仅处理以下格式：
 
----
+```
+CARD,<8位十六进制UID>
+```
 
-## 功能模块说明
+例如：`CARD,33EB4D05`
 
-### MockData 模拟数据
-项目使用 `MockData` 单例类生成模拟数据，便于 UI 开发和演示：
-- 25 名预设员工（5 个部门）
-- 最近 7 天的打卡记录
-- `simulateSwipe()` 方法模拟随机刷卡事件
+其他行（`SYS,BOOT`、`WIFI,OK`、`CARD,REMOVED` 等）仅显示在原始日志区，不生成打卡记录。
 
-后续可替换为真实数据源（串口/网络/数据库）。
+## 项目结构
 
-### 摄像头拍照
-通过 Qt Multimedia 模块调用系统摄像头：
-- `CameraDialog` 提供实时预览 + 拍照 + 预览 + 确认流程
-- 拍照后自动裁剪为圆形头像，显示在人员管理页面
+```
+├── main.cpp                 # 入口，创建 MainWindow
+├── mainwindow.*             # 主窗口（无边框，组合 TitleBar + Sidebar + 5 页面）
+├── titlebar.*               # 自定义标题栏（拖动、最小化、关闭）
+├── sidebar.*                # 侧边栏导航
+├── pagerealtime.*           # 实时监控页面（串口连接、刷卡显示、原始日志）
+├── pagerecord.*             # 打卡记录查询页面（分页、日期/部门/关键字筛选）
+├── pageemployee.*           # 人员管理页面（CRUD、卡号绑定）
+├── pagestats.*              # 数据统计页面（汇总卡片、7 日柱状图、迟到排行）
+├── pagesettings.*           # 系统设置页面（上下班时间配置）
+├── mockdata.*               # 数据层（单例，JSON 文件持久化，员工 + 打卡记录）
+├── hardwareserial.*         # 串口通信（QSerialPort 封装，CARD,<UID> 解析）
+├── thingscloud.*            # ThingsCloud MQTT 上传（打卡记录、员工列表）
+├── chartwidget.*            # 自定义柱状图组件（QPainter 绘制）
+├── cameradialog.*           # 摄像头拍照对话框（员工头像采集）
+├── registrationdialog.*     # 新员工注册对话框（未登记卡触发）
+├── style.qss                # 全局样式表（深色主题，青色强调色）
+├── res.qrc                  # Qt 资源文件
+└── RFID.pro                 # qmake 工程文件
+```
 
-### 图表绘制
-使用 `QPainter` 自绘柱状图，无额外依赖：
-- 支持自定义颜色、Y 轴范围
-- 自动计算间距和标签位置
+## 数据持久化
 
----
+员工信息和打卡记录以 JSON 格式存储在 `QStandardPaths::AppDataLocation`。首次运行时自动生成 5 名示例员工，后续启动自动加载已保存的数据。
 
-## 后续扩展方向
+## 界面主题
 
-- [ ] 串口通信（接入 STM32 + RC522 硬件）
-- [ ] SQLite 本地数据库存储
-- [ ] TCP/HTTP 网络通信（对接微信云开发后端）
-- [ ] 数据导出（CSV / Excel）
-- [ ] 考勤报表打印
-- [ ] 多语言支持
+深色科技风设计，全局通过 `style.qss` 统一管理：
 
----
+| 元素 | 色值 |
+| --- | --- |
+| 背景色 | `#0f172a`（深海军蓝） |
+| 卡片表面 | `#1e293b` |
+| 强调色 | `#06b6d4`（青色） |
+| 正常状态 | `#22c55e`（绿） |
+| 迟到状态 | `#f59e0b`（橙） |
+| 异常状态 | `#ef4444`（红） |
 
-## 许可证
-
-本项目仅供学习和个人使用。
+窗口采用无边框设计，配合自定义可拖拽标题栏。
