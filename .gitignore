@@ -1,0 +1,75 @@
+# Qt build output
+release/
+debug/
+build-*/
+*.Debug
+*.Release
+
+# Keil/STM32 artifacts
+Objects/
+Listings/
+RTE/
+DebugConfig/
+*.uvguix.*
+*.uvoptx
+*.uvprojx
+
+# Compiled objects
+*~
+*.autosave
+*.a
+*.core
+*.moc
+*.o
+*.obj
+*.orig
+*.rej
+*.so
+*.so.*
+*_pch.h.cpp
+*_resource.rc
+*.qm
+.#*
+*.*#
+core
+!core/
+tags
+.DS_Store
+.directory
+*.debug
+Makefile*
+*.prl
+*.app
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+Thumbs.db
+*.res
+*.rc
+/.qmake.cache
+/.qmake.stash
+
+# Qt creator
+*.pro.user*
+
+# Binaries
+*.dll
+*.exe
+*.zip
+
+# Other directories (STM32 firmware, mini program, old copies)
+qt/
+rfid/
+tools/
+Hardware/
+Library/
+Start/
+System/
+User/
+
+# Keil logs and project user files
+*.uvoptx
+keil_*.log
+
+# PDFs and misc
+*.pdf
